@@ -1,0 +1,27 @@
+---
+class: standard
+completed: 2026-11-29T14:26:15Z
+created: 2026-11-29T12:47:26Z
+id: 5
+priority: high
+started: 2026-11-29T14:26:15Z
+status: done
+tags:
+- build
+- windows
+title: 'Share build on Windows: cflags lack LIBSSH_STATIC, libs lack the Windows link
+  libraries'
+updated: 2026-11-29T14:26:15Z
+---
+
+machoke (Strawberry 5.42.3.1): Net-LibSSH 0.006 compiles against the share build, then the link fails with undefined references to __imp_ssh_new, __imp_sftp_init and every other libssh call.
+
+libssh.h declares its API dllimport on _WIN32 and __CYGWIN__ unless LIBSSH_STATIC is defined. The share build is a static libssh.a; libssh CMake sets LIBSSH_STATIC as a PUBLIC compile definition of that target (src/CMakeLists.txt), but libssh.pc carries only -I, so Alien::libssh->cflags never pass it on. The object then asks for __imp_ symbols only an import library of a DLL provides. The xs_ok test in t/01-alien.t would hit the same on Windows.
+
+Same file: on WIN32 libssh links iphlpapi and ws2_32 (ws2_32 last), on MinGW also Threads::Threads (Strawberry gcc: thread model posix, winpthreads). Neither is in libs.
+
+Fix: in the after gather hook, the share build adds -DLIBSSH_STATIC to cflags and cflags_static (unused outside _WIN32/__CYGWIN__), and on MSWin32 -lpthread -liphlpapi -lws2_32 to libs and libs_static. Test on the flags; xs_ok on machoke proves the link. Net::LibSSH then requires this Alien::libssh.
+
+2026-11-29 12:55 Fixed in 7731f7a. Linux share build: test red before, green after; Net-LibSSH builds with -DLIBSSH_STATIC and passes (253 tests). Windows proof: machoke rerun.
+
+2026-11-29 14:26 machoke 5.42.3.1 PASS with and without recommends: xs_ok links ssh_new against the static share libssh with -DLIBSSH_STATIC and pthread/iphlpapi/ws2_32 (runs 20261129-142100-2262628, 20261129-145146-2280908); Net-LibSSH links there too.
