@@ -1,4 +1,5 @@
 use alienfile;
+use Config;
 use Path::Tiny;
 
 # Prefer the system libssh if pkg-config can find it.
@@ -57,6 +58,17 @@ share {
   # -- a directory nothing ever created or changed into.
   meta->prop->{out_of_source} = 1;
 
+  # Strawberry Perl keeps zlib and OpenSSL in its toolchain tree (c\include,
+  # c\lib). The cmake Alien::cmake3 builds searches only Program Files and its
+  # own share dir there, so before Strawberry shipped a cmake of its own (5.40)
+  # the configure stopped at "Could NOT find ZLIB". perl's library path names
+  # the toolchain: each entry's parent that has an include dir is a prefix.
+  my %seen;
+  my @toolchain = $^O eq 'MSWin32'
+    ? grep { -d "$_/include" && !$seen{$_}++ }
+      map { path($_)->parent->stringify } split ' ', $Config{libpth}
+    : ();
+
   # One command. A flat list is a sequence of separate commands to
   # Alien::Build, so the arguments were each exec'd as a program of their own;
   # and the make steps were absent, leaving a configure that built nothing.
@@ -74,6 +86,7 @@ share {
       '-DWITH_EXAMPLES=OFF',
       '-DWITH_PCAP=OFF',
       '-DWITH_GSSAPI=OFF',
+      ( @toolchain ? '-DCMAKE_PREFIX_PATH=' . join( ';', @toolchain ) : () ),
       '%{.install.extract}',
     ],
     '%{make}',
