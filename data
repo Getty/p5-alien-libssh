@@ -1,0 +1,18 @@
+---
+class: standard
+completed: 2026-11-29T15:24:06Z
+created: 2026-11-29T14:24:51Z
+id: 7
+priority: medium
+started: 2026-11-29T15:24:06Z
+status: done
+tags:
+- perl58
+- test
+title: t/01-alien.t calls version->parse without loading version (perl 5.8)
+updated: 2026-11-29T15:24:06Z
+---
+
+machamp perl 5.8.9 (--recommends): the share build now completes, then t/01-alien.t dies at line 15: Can't locate object method "parse" via package "version". From 5.10 on perl has version loaded; on 5.8 it is a CPAN module the test has to load. Fix: use version 0.77 in the test and declare it as a test requirement.
+
+2026-11-29 15:23 Proof: bin/smoke --remote, machamp perl-5.8.9: Alien-libssh PASS (commit babeed9).
