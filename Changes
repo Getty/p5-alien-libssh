@@ -1,6 +1,11 @@
 Revision history for Alien-libssh
 
 {{$NEXT}}
+  - The share build declares its static libssh: cflags define LIBSSH_STATIC,
+    without which libssh.h declares the API dllimport on Windows and Cygwin
+    and an XS module fails to link with undefined __imp_ssh_* references.
+    On Windows the libs also name pthread, iphlpapi and ws2_32, which libssh
+    links there
 
 0.003     2026-11-17 04:34:08Z
   - Bundle libssh 0.12.2 (was 0.10.6) so the statically linked fallback

@@ -88,12 +88,27 @@ share {
   # (WITH_ZLIB defaults on), so those are the two to declare. This hooks after
   # gather rather than being a plain gather, because PkgConfig registers its
   # own and would otherwise run last and put the bare .pc line back.
+  #
+  # The library is static, which libssh.h has to be told: on Windows and Cygwin
+  # it declares the API dllimport unless LIBSSH_STATIC is defined, and the
+  # __imp_ssh_* symbols that asks for come only from a DLL's import library.
+  # libssh's CMake sets LIBSSH_STATIC on the static target, but the .pc file
+  # does not carry it. Elsewhere libssh.h does not look at it.
+  #
+  # On Windows libssh's CMake also links the MinGW threads (Strawberry's gcc
+  # has the posix thread model), iphlpapi and ws2_32, with ws2_32 last.
   after 'gather' => sub {
     my ($build) = @_;
+    my @windows = $^O eq 'MSWin32' ? ( '-lpthread', '-liphlpapi', '-lws2_32' ) : ();
     for my $key (qw( libs libs_static )) {
       my $v = $build->runtime_prop->{$key} // '';
       next if $v =~ /-lcrypto\b/;
-      $build->runtime_prop->{$key} = join ' ', grep { length } $v, '-lcrypto', '-lz';
+      $build->runtime_prop->{$key} = join ' ', grep { length } $v, '-lcrypto', '-lz', @windows;
+    }
+    for my $key (qw( cflags cflags_static )) {
+      my $v = $build->runtime_prop->{$key} // '';
+      next if $v =~ /-DLIBSSH_STATIC\b/;
+      $build->runtime_prop->{$key} = join ' ', grep { length } $v, '-DLIBSSH_STATIC';
     }
   };
 };
