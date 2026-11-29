@@ -8,6 +8,7 @@ Revision history for Alien-libssh
     links there
   - The alienfile parses on perl 5.8: it reads the build properties without
     the defined-or operator
+  - t/01-alien.t loads version, which perl 5.8 does not have loaded
 
 0.003     2026-11-17 04:34:08Z
   - Bundle libssh 0.12.2 (was 0.10.6) so the statically linked fallback

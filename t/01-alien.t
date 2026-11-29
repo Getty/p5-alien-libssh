@@ -1,6 +1,7 @@
 #!/usr/bin/env perl
 use Test2::V0;
 use Test::Alien;
+use version 0.77;
 use Alien::libssh;
 
 alien_ok 'Alien::libssh';

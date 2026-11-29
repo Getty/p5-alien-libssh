@@ -14,4 +14,5 @@ on build => sub {
 on test => sub {
   requires 'Test2::V0'   => 0;
   requires 'Test::Alien' => 0;
+  requires 'version'     => '0.77';
 };
