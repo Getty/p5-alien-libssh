@@ -6,6 +6,8 @@ Revision history for Alien-libssh
     and an XS module fails to link with undefined __imp_ssh_* references.
     On Windows the libs also name pthread, iphlpapi and ws2_32, which libssh
     links there
+  - The alienfile parses on perl 5.8: it reads the build properties without
+    the defined-or operator
 
 0.003     2026-11-17 04:34:08Z
   - Bundle libssh 0.12.2 (was 0.10.6) so the statically linked fallback
