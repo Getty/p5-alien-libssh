@@ -1,0 +1,26 @@
+---
+class: standard
+completed: 2026-11-29T16:20:29Z
+created: 2026-11-29T15:21:29Z
+id: 8
+priority: high
+started: 2026-11-29T16:20:29Z
+status: done
+tags:
+- windows
+- build
+title: Share build on Strawberry before 5.40 finds neither zlib nor OpenSSL
+updated: 2026-11-29T16:20:29Z
+---
+
+CPAN Testers: UNKNOWN for 0.003 on Strawberry 5.24.4 through 5.38.4, cmake stops at "Could NOT find ZLIB (missing: ZLIB_LIBRARY ZLIB_INCLUDE_DIR)".
+
+Strawberry keeps zlib and OpenSSL in its toolchain tree (c\include, c\lib). The cmake that Alien::cmake3 builds searches only Program Files and its own share dir (CMAKE_SYSTEM_PREFIX_PATH), not the toolchain. Strawberry 5.40 and later ship a cmake of their own that knows the tree, which is why 5.40/5.42 got past configure.
+
+Reproduced on machoke with golden 5.38.4.1: a CMakeLists with find_package(ZLIB) does not find it.
+
+Done: on MSWin32 the share build hands cmake the toolchain prefixes as CMAKE_PREFIX_PATH (the parents of the libpth entries that have an include dir). Proof: bin/smoke --remote machoke on 5.38 (and older) passes.
+
+2026-11-29 16:03 Commit 1154b30. Probe on machoke golden 5.38.4.1: with the computed CMAKE_PREFIX_PATH (c;c/x86_64-w64-mingw32) cmake finds zlib 1.2.11 and OpenSSL 1.1.1q, without it neither. bin/smoke --remote machoke 5.40.5.1: Alien + Net-LibSSH PASS. 5.24/5.38 in bin/smoke --remote stop earlier, at Alien::cmake3 0.10's share install: its doc tree exceeds the Windows path limit under the prerelease work dir (263 > 259), cmake comes out without CMAKE_ROOT. That is the smoke host, not this dist; the proof on 5.24/5.38 runs by hand with a short work dir and the golden perls' installed Alien::cmake3.
+
+2026-11-29 16:20 Proof by hand on machoke, golden Strawberry 5.38.4.1 with the tarball from 1154b30 (cpanm -l, short work dir): cmake finds zlib 1.2.11 and OpenSSL 1.1.1q, t/01-alien.t ok, Alien-libssh PASS; Net-LibSSH 0.006 against it PASS. bin/smoke --remote machoke 5.40.5.1: both PASS. Strawberry 5.30 to 5.38 carry OpenSSL 1.1.1 and build with this; 5.28 and older carry OpenSSL 1.1.0 or older, which libssh 0.12 does not take (k9).
