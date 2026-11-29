@@ -1,0 +1,18 @@
+---
+class: standard
+completed: 2026-11-29T13:49:46Z
+created: 2026-11-29T13:21:33Z
+id: 6
+priority: medium
+started: 2026-11-29T13:49:46Z
+status: done
+tags:
+- build
+- perl58
+title: alienfile uses // and does not parse on perl 5.8
+updated: 2026-11-29T13:49:46Z
+---
+
+bin/smoke perl 5.8: "syntax error at alienfile line 105, near lcrypto" -- the after gather hook reads runtime_prop with the defined-or operator, which perl 5.8 lacks; the dist declares no minimum perl, so 5.8 smokers configure it (CPAN Testers: Alien-libssh 0.003 UNKNOWN on 5.8.9, PASS from 5.10.1). Fix: defined() ? : instead of //; check with bin/smoke --perl 5.8.
+
+2026-11-29 13:49 Fixed in 7201f7d. bin/smoke --perl 5.8 (run 20261129-144508): the alienfile parses, the probe runs and falls back to share; the run then stops on a dependency -- Alien::cmake3 wants a newer HTTP::Tiny, whose SSL tests fail in the perl:5.8 image (old OpenSSL). Not this dist. 5.40 PASS.
