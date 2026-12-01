@@ -1,0 +1,21 @@
+---
+class: standard
+completed: 2026-12-01T06:34:38Z
+created: 2026-11-29T15:21:35Z
+id: 9
+priority: low
+started: 2026-12-01T05:17:56Z
+status: done
+tags:
+- build
+title: Share build on a system with OpenSSL before 1.1.1 fails at cmake configure
+updated: 2026-12-01T06:34:38Z
+---
+
+libssh 0.12 requires OpenSSL 1.1.1. On a system with an older OpenSSL and no system libssh (seen in the perl:5.10 image, Debian jessie with OpenSSL 1.0.1k) cmake stops with "Could NOT find OpenSSL ... Found unsuitable version 1.0.1k, but required is at least 1.1.1", make fails and a smoker files UNKNOWN; Net::LibSSH then stops at its dependencies.
+
+The system is out of support (OpenSSL 1.0.1 EOL 2016). Option: check the OpenSSL version at configure time and exit as unsupported (NA) instead of failing the build. Maintainer's call whether that is worth it.
+
+2026-11-29 16:20 Also Strawberry Perl up to 5.28: its toolchain carries OpenSSL 1.0.1e (5.14) to 1.1.0j (5.28); on 5.24.4.1 cmake now finds zlib (k8) and stops at 'Found unsuitable version 1.0.2o, but required is at least 1.1.1'. CPAN Testers report those as UNKNOWN (0.003: 5.24.4, 5.26.3, 5.28.2 on MSWin32). 5.30 to 5.38 have 1.1.1, 5.40 and later 3.x.
+
+2026-12-01 06:34 Done in 5f2b020: configure checks the OpenSSL headers and prints 'OS unsupported' below 1.1.1 (exit 0). Smoke: perl:5.8/5.10/5.20 (jessie) and machoke 5.24/5.26/5.28 NA; machoke 5.30/5.38 configure OK; t/02 green on 5.8.9, Linux and Strawberry 5.42.
