@@ -1,6 +1,6 @@
 Revision history for Alien-libssh
 
-{{$NEXT}}
+0.004     2026-12-01 17:28:33Z
   - The share build declares its static libssh: cflags define LIBSSH_STATIC,
     without which libssh.h declares the API dllimport on Windows and Cygwin
     and an XS module fails to link with undefined __imp_ssh_* references.
