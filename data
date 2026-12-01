@@ -1,0 +1,18 @@
+---
+class: standard
+created: 2026-12-01T03:54:16Z
+id: 10
+priority: medium
+status: backlog
+tags:
+- smoke
+- cpantesters
+title: Share build on a system with OpenSSL before 1.1.1 should end as NA, not FAIL
+updated: 2026-12-01T03:54:16Z
+---
+
+libssh 0.12.2 (the share build) requires OpenSSL 1.1.1: its CMakeLists has find_package(OpenSSL 1.1.1 REQUIRED). On a system with an older OpenSSL the share build fails in cmake, so a CPAN tester there sends a FAIL for Alien::libssh and every dist above it (Net::LibSSH, Rex::LibSSH) gets a DEPFAIL.
+
+Seen in the local smoke of 2026-12-01 on the Docker image perl:5.10 (Debian 8, OpenSSL 1.0.1k): Alien::libssh 0.004 does not install, so Net::LibSSH 0.006 ends as DEPS. On machamp perl 5.10.1, with a newer OpenSSL, the same chain passes.
+
+Done when: the alienfile notices the too-old OpenSSL before the share build (on the share path only; a system libssh is not affected) and ends with "OS unsupported", so a tester reports NA. Check with smoke --perl 5.10 p5-alien-libssh.
