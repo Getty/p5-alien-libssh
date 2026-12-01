@@ -1,0 +1,20 @@
+---
+class: standard
+completed: 2026-12-01T06:34:51Z
+created: 2026-11-29T06:49:10Z
+id: 4
+priority: medium
+started: 2026-12-01T05:18:00Z
+status: done
+tags:
+- build
+- bsd
+title: libs of the static build lack -lpthread
+updated: 2026-12-01T06:34:51Z
+---
+
+The share build is a static libssh.a (0.12.2) that calls pthread_create (ssh_socket_connect_proxyjump in socket.c). Alien::libssh->libs and libs_static name only -lssh -lcrypto -lz, so a stand-alone program linked with those flags fails with "undefined symbol: pthread_create" wherever the thread functions live outside libc: glibc before 2.34, FreeBSD, MidnightBSD, OpenBSD (seen in the Net-LibSSH 0.005 CPAN Testers FAILs, t/lib/fake-sshd.c). XS modules get away with it because perl itself links the thread library.
+
+Proposal: in the after gather hook, append -lpthread to libs and libs_static (not on MSWin32), with a comment and a test on the libs string; Changes entry. Net::LibSSH links its fake server with -pthread meanwhile; once an Alien::libssh with -lpthread is out, Net::LibSSH can raise its Alien::libssh floor and drop that flag.
+
+2026-12-01 06:34 Done in 5f2b020: share libs name -lpthread everywhere. perl:5.40-bullseye (glibc 2.31): a program calling ssh_connect links with the libs, without -lpthread it fails on pthread_create. Net::LibSSH keeps its -pthread for now (harmless).
